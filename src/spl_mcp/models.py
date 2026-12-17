@@ -83,6 +83,13 @@ class SearchResults(BaseModel):
     results: list[WorkGroup] = Field(default_factory=list)
 
 
+# Shared by every model that reports a branch; see spl_mcp.branch.
+BRANCH_PROBLEM = (
+    "Set when the library sent a branch this server could not fully read, saying why. "
+    "Null when it was read, or when the item has no branch."
+)
+
+
 # ----------------------------------------------------------------- holds
 
 
@@ -104,6 +111,7 @@ class Hold(BaseModel):
     # physical only
     pickup_branch: str | None = None
     pickup_branch_code: str | None = None
+    branch_problem: str | None = Field(None, description=BRANCH_PROBLEM)
     item_id: str | None = None
 
 
@@ -154,7 +162,11 @@ class Checkout(BaseModel):
     # physical
     barcode: str | None = None
     call_number: str | None = None
-    branch: str | None = None
+    branch: str | None = Field(None, description="The branch's name")
+    branch_code: str | None = Field(
+        None, description="The branch's code; null when the library sends only a name"
+    )
+    branch_problem: str | None = Field(None, description=BRANCH_PROBLEM)
     copy_label: str | None = Field(None, description="Copy designation, from the payload's `copy`")
     volume: str | None = None
     # digital
@@ -196,6 +208,7 @@ class ReadyItem(BaseModel):
     # physical
     pickup_branch: str | None = None
     pickup_branch_code: str | None = None
+    branch_problem: str | None = Field(None, description=BRANCH_PROBLEM)
     pickup_by: str | None = Field(
         None,
         description=(

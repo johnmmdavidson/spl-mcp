@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from .branch import read_branch
 from .config import Config
 from .errors import ParseError
 from .models import Checkout, CheckoutsList, CheckoutsSummary, format_label
@@ -47,6 +48,7 @@ def _parse_checkout(checkout_id: str, raw: dict[str, Any], bibs: dict[str, Any])
     brief = bib.get("briefInfo") or {}
     authors = brief.get("authors") or []
     code = brief.get("format")
+    branch = read_branch(raw.get("branch"))
 
     return Checkout(
         checkout_id=checkout_id,
@@ -68,7 +70,9 @@ def _parse_checkout(checkout_id: str, raw: dict[str, Any], bibs: dict[str, Any])
         returnable="checkIn" in actions,
         barcode=raw.get("barcode"),
         call_number=raw.get("callNumber"),
-        branch=raw.get("branch"),
+        branch=branch.name,
+        branch_code=branch.code,
+        branch_problem=branch.problem,
         copy_label=raw.get("copy"),
         volume=raw.get("volume"),
         digital_id=raw.get("digitalId"),

@@ -21,6 +21,7 @@ import logging
 from datetime import date
 from typing import Any
 
+from .branch import read_branch
 from .config import Config
 from .errors import NotSupportedError, ParseError, ReadOnlyError, UpstreamError
 from .models import Hold, HoldActionResult, HoldsList, HoldsSummary, ReadyItem, ReadyToBorrow
@@ -36,7 +37,7 @@ LOCALE = "en-US"
 
 
 def _parse_hold(hold_id: str, raw: dict[str, Any]) -> Hold:
-    pickup = raw.get("pickupLocation") or {}
+    pickup = read_branch(raw.get("pickupLocation"))
     return Hold(
         hold_id=hold_id,
         title=raw.get("bibTitle"),
@@ -51,8 +52,9 @@ def _parse_hold(hold_id: str, raw: dict[str, Any]) -> Hold:
         # than a NOT_YET_AVAILABLE one -- so we report what the account actually
         # offers rather than assuming.
         actions=list(raw.get("actions") or []),
-        pickup_branch=pickup.get("name"),
-        pickup_branch_code=pickup.get("code"),
+        pickup_branch=pickup.name,
+        pickup_branch_code=pickup.code,
+        branch_problem=pickup.problem,
         item_id=raw.get("itemId"),
     )
 
@@ -142,7 +144,7 @@ def parse_ready_to_borrow(
         actions = list(raw.get("actions") or [])
         is_digital = (raw.get("materialType") or "").upper() == "DIGITAL"
         bib_id = raw.get("metadataId")
-        pickup = raw.get("pickupLocation") or {}
+        pickup = read_branch(raw.get("pickupLocation"))
 
         # eresourceUrl lives on the bib's availability, not on the hold, and is
         # null for SPL's OverDrive titles -- so it is reported when present and
@@ -155,8 +157,9 @@ def parse_ready_to_borrow(
             title=raw.get("bibTitle"),
             bib_id=bib_id,
             action_needed="borrow" if is_digital else "pick up",
-            pickup_branch=pickup.get("name"),
-            pickup_branch_code=pickup.get("code"),
+            pickup_branch=pickup.name,
+            pickup_branch_code=pickup.code,
+            branch_problem=pickup.problem,
             pickup_by=raw.get("pickupByDate"),
             # The frontend's own test for "this digital hold can be borrowed now".
             can_checkout=is_digital and "checkout" in actions,
