@@ -7,7 +7,9 @@
     "NUMBER, not a UUID -- the UUID is a separate `digitalId` field, so the",
     "id shape is not a reliable physical/digital discriminator. materialType",
     "is. There is no checkoutDate and no renewalsRemaining in this payload;",
-    "renewability is decided by the presence of `renew` in `actions`."
+    "renewability is decided by the presence of `renew` in `actions`.",
+    "`branch` has been seen as a plain string and as an object, so one loan",
+    "here has each; the object's code and addresses are made up."
   ],
   "entities": {
     "checkouts": {
@@ -44,7 +46,11 @@
         "fines": 2.5,
         "barcode": "0010000000002",
         "callNumber": "FIC LATE",
-        "branch": "Capitol Hill Branch",
+        "branch": {
+          "code": "9002",
+          "name": "Capitol Hill Branch",
+          "ips": ["192.0.2.10", "192.0.2.11"]
+        },
         "copy": null,
         "volume": null,
         "digitalId": null,

@@ -2,6 +2,21 @@
 
 Notable changes, and the findings behind them. Dates are when the work landed.
 
+## 2026-12-17 — a branch is read as a name or as an object
+
+`list_checkouts` failed on every call at Seattle with "1 validation error for
+Checkout / branch / Input should be a valid string". The library now sends a
+physical loan's `branch` as an object (`code`, `name` and the branch's network
+addresses) where it used to send the name, and one unreadable branch cost the
+whole list, due dates included.
+
+One reader (`spl_mcp.branch`) now takes either shape, for loans, holds and
+holds ready to borrow; the holds code had the mirror-image assumption and would
+have failed on a plain string. A loan's `branch` is still its name, and the
+code is reported beside it as `branch_code`. A branch in some third shape
+leaves the name empty, keeps the rest of the item, and says why in the new
+`branch_problem` field. The addresses are never repeated in an answer.
+
 ## 2026-11-11 — the fixture refresh follows the renumbered records (COR-376)
 
 `scripts/refresh_fixtures.py` hardcoded the ebook record `S30C2949104`. It
